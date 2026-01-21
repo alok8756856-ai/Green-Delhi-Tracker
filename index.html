@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Green Delhi Tracker - Official portal for tree plantation tracking and pollution monitoring in Delhi.">
+    <title>Green Delhi Tracker | Government of Delhi Initiative</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts: Inter (Clean, Modern, readable) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #166534;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #14532d;
+        }
+
+        /* Navigation Active State */
+        .nav-link.active {
+            background-color: #166534; /* green-800 */
+            color: white;
+        }
+
+        /* Dashboard Card Hover */
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* AQI Pulse Animation for severe levels */
+        .pulse-red {
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-red 2s infinite;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .hidden-section {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- ================= HEADER ================= -->
+    <header class="bg-white shadow-md sticky top-0 z-50 border-b-4 border-green-700">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- Logo Area -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showPage('home')">
+                    <div class="w-12 h-12 bg-green-700 rounded-full flex items-center justify-center text-white text-2xl shadow-lg">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold text-green-900 leading-tight">Green Delhi Tracker</h1>
+                        <p class="text-xs text-gray-500 font-semibold tracking-wider uppercase">Govt. of NCT of Delhi Initiative</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex space-x-1">
+                    <button onclick="showPage('home')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Home</button>
+                    <button onclick="showPage('tracker')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Plantation</button>
+                    <button onclick="showPage('pollution')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Pollution Monitor</button>
+                    <button onclick="showPage('report')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Report Issue</button>
+                    <button onclick="showPage('advisory')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Advisory</button>
+                    <button onclick="showPage('solutions')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Solutions</button>
+                    <button onclick="showPage('contact')" class="nav-link px-4 py-2 rounded-md text-sm font-medium hover:bg-green-100 transition text-gray-700">Contact</button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden text-green-800 focus:outline-none">
+                    <i class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-gray-50 border-t border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <button onclick="showPage('home')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Home</button>
+                <button onclick="showPage('tracker')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Plantation Tracker</button>
+                <button onclick="showPage('pollution')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Pollution Monitor</button>
+                <button onclick="showPage('report')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Report Pollution</button>
+                <button onclick="showPage('advisory')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Health Advisory</button>
+                <button onclick="showPage('solutions')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Solutions</button>
+                <button onclick="showPage('contact')" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-green-100 text-gray-700">Contact</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT AREA ================= -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+
+        <!-- 1. HOME PAGE -->
+        <section id="home" class="fade-in space-y-8">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-r from-green-800 to-green-600 rounded-2xl shadow-xl overflow-hidden text-white relative">
+                <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/leaf.png')]"></div>
+                <div class="relative p-8 md:p-12 text-center md:text-left flex flex-col md:flex-row items-center justify-between">
+                    <div class="md:w-2/3">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4">Towards a Cleaner & Greener Delhi</h2>
+                        <p class="text-green-100 text-lg mb-6 max-w-2xl">Join the movement to breathe life back into our city. Monitor air quality, plant trees, and report pollution hotspots instantly.</p>
+                        <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                            <button onclick="showPage('tracker')" class="bg-white text-green-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-hand-holding-dollar"></i> Plant a Tree
+                            </button>
+                            <button onclick="showPage('report')" class="bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-red-700 transition flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Report Pollution
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Live AQI Badge in Hero -->
+                    <div class="mt-8 md:mt-0 md:w-1/3 flex justify-center">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-full w-48 h-48 flex flex-col items-center justify-center pulse-red" id="hero-aqi-badge">
+                            <span class="text-sm font-medium text-gray-200">Avg. AQI Today</span>
+                            <span class="text-5xl font-bold my-2" id="hero-aqi-val">312</span>
+                            <span class="px-3 py-1 bg-red-600 text-white text-xs font-bold rounded-full">VERY POOR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="stat-card bg-white p-6 rounded-xl shadow border-l-4 border-green-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium uppercase">Trees Planted (2025)</p>
+                        <p class="text-3xl font-bold text-gray-800" id="counter-trees">1,24,592</p>
+                    </div>
+                    <div class="text-green-600 text-4xl opacity-50"><i class="fa-solid fa-tree"></i></div>
+                </div>
+                <div class="stat-card bg-white p-6 rounded-xl shadow border-l-4 border-blue-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium uppercase">Active Volunteers</p>
+                        <p class="text-3xl font-bold text-gray-800">45,200</p>
+                    </div>
+                    <div class="text-blue-600 text-4xl opacity-50"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="stat-card bg-white p-6 rounded-xl shadow border-l-4 border-yellow-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium uppercase">Reports Resolved</p>
+                        <p class="text-3xl font-bold text-gray-800">8,930</p>
+                    </div>
+                    <div class="text-yellow-600 text-4xl opacity-50"><i class="fa-solid fa-check-double"></i></div>
+                </div>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-bold text-green-800 mb-4 border-b pb-2">Latest Government Updates</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded mt-1">New</span>
+                            <p class="text-sm text-gray-700">"Red Light On, Gaadi Off" campaign extended till Nov 30.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded mt-1">Notice</span>
+                            <p class="text-sm text-gray-700">GRAP Stage III restrictions implemented due to rising AQI.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded mt-1">Event</span>
+                            <p class="text-sm text-gray-700">Mega Plantation Drive at Yamuna Floodplains this Sunday.</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 p-6 rounded-xl border border-green-100 flex flex-col justify-center items-center text-center">
+                    <i class="fa-solid fa-mobile-screen-button text-4xl text-green-700 mb-4"></i>
+                    <h3 class="text-lg font-bold text-green-900">Download the Green Delhi App</h3>
+                    <p class="text-sm text-gray-600 mt-2 mb-4">Report pollution on the go and track real-time statistics from your phone.</p>
+                    <button class="text-green-700 font-bold text-sm hover:underline">Download for Android / iOS &rarr;</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PLANTATION TRACKER -->
+        <section id="tracker" class="hidden-section fade-in space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-green-800">Tree Plantation Tracker</h2>
+                <button onclick="document.getElementById('add-tree-form-container').scrollIntoView({behavior: 'smooth'})" class="mt-4 md:mt-0 bg-green-700 text-white px-4 py-2 rounded shadow hover:bg-green-800 transition">
+                    <i class="fa-solid fa-plus"></i> Add New Plantation
+                </button>
+            </div>
+
+            <!-- Visual Map Placeholder -->
+            <div class="bg-white rounded-xl shadow p-4 border border-gray-200">
+                <h3 class="text-lg font-semibold mb-4 text-gray-700">Recent Plantations (Live Map)</h3>
+                <div class="w-full h-64 bg-slate-100 rounded-lg flex items-center justify-center relative overflow-hidden bg-[url('https://maps.googleapis.com/maps/api/staticmap?center=Delhi&zoom=10&size=600x300&sensor=false&key=YOUR_API_KEY_HERE')] bg-cover opacity-90">
+                    <!-- Fake markers using absolute positioning -->
+                    <div class="absolute top-1/4 left-1/4 group cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-red-500 text-3xl drop-shadow-lg animate-bounce"></i>
+                        <div class="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 bg-white text-xs p-2 rounded shadow w-32 text-center mb-1">Neem - Dwarka</div>
+                    </div>
+                    <div class="absolute top-1/2 left-1/2 group cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-green-600 text-3xl drop-shadow-lg"></i>
+                        <div class="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 bg-white text-xs p-2 rounded shadow w-32 text-center mb-1">Peepal - CP</div>
+                    </div>
+                    <div class="absolute bottom-1/3 right-1/3 group cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-green-600 text-3xl drop-shadow-lg"></i>
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <span class="bg-white/90 px-4 py-2 rounded text-xs font-bold shadow">Interactive Map View</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Add Tree Form -->
+                <div id="add-tree-form-container" class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border-t-4 border-green-600 h-fit">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Register a Plant</h3>
+                    <form onsubmit="handleFormSubmit(event, 'Plantation Registered Successfully!')" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tree Type</label>
+                            <select class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-green-500 focus:border-green-500 outline-none">
+                                <option>Neem</option>
+                                <option>Peepal</option>
+                                <option>Banyan</option>
+                                <option>Gulmohar</option>
+                                <option>Ashoka</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Location (Area)</label>
+                            <input type="text" required placeholder="e.g. Rohini Sector 12" class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-green-500 focus:border-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date of Plantation</label>
+                            <input type="date" required class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-green-500 focus:border-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Upload Photo</label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-md p-4 text-center hover:bg-gray-50 cursor-pointer">
+                                <i class="fa-solid fa-camera text-gray-400 text-xl mb-1"></i>
+                                <p class="text-xs text-gray-500">Click to upload image</p>
+                                <input type="file" class="hidden">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-700 text-white font-bold py-2 rounded-md hover:bg-green-800 transition">Submit Record</button>
+                    </form>
+                </div>
+
+                <!-- Recent List -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h3 class="text-xl font-bold text-gray-800">Recent Community Activity</h3>
+                    <!-- Item 1 -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 text-green-600">
+                             <i class="fa-solid fa-tree text-2xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-gray-800">Neem Sapling</h4>
+                            <p class="text-sm text-gray-500"><i class="fa-solid fa-location-dot"></i> Lodhi Garden • Planted by <strong>Ravi Kumar</strong></p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">Status: Healthy</span>
+                                <span class="text-xs text-gray-400">2 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 text-green-600">
+                             <i class="fa-solid fa-tree text-2xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-gray-800">Ashoka Tree</h4>
+                            <p class="text-sm text-gray-500"><i class="fa-solid fa-location-dot"></i> Mayur Vihar • Planted by <strong>Green NGO</strong></p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">Status: Needs Water</span>
+                                <span class="text-xs text-gray-400">5 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 text-green-600">
+                             <i class="fa-solid fa-tree text-2xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-gray-800">Mango Tree</h4>
+                            <p class="text-sm text-gray-500"><i class="fa-solid fa-location-dot"></i> Hauz Khas • Planted by <strong>Simran K.</strong></p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">Status: Healthy</span>
+                                <span class="text-xs text-gray-400">1 day ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. POLLUTION MONITORING -->
+        <section id="pollution" class="hidden-section fade-in space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">Real-time Pollution Monitoring</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Location Cards (Dynamic Coloring handled by JS usually, hardcoded for mock) -->
+                <div class="bg-white p-5 rounded-xl shadow border-t-4 border-red-600">
+                    <h3 class="font-bold text-lg text-gray-700">Anand Vihar</h3>
+                    <div class="flex justify-between items-end mt-4">
+                        <div>
+                            <span class="text-xs text-gray-500">AQI</span>
+                            <div class="text-4xl font-bold text-red-600">412</div>
+                        </div>
+                        <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">SEVERE</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">PM2.5 levels are critical.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow border-t-4 border-orange-500">
+                    <h3 class="font-bold text-lg text-gray-700">Punjabi Bagh</h3>
+                    <div class="flex justify-between items-end mt-4">
+                        <div>
+                            <span class="text-xs text-gray-500">AQI</span>
+                            <div class="text-4xl font-bold text-orange-600">285</div>
+                        </div>
+                        <span class="bg-orange-100 text-orange-800 text-xs font-bold px-2 py-1 rounded">POOR</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Avoid outdoor exercise.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow border-t-4 border-yellow-500">
+                    <h3 class="font-bold text-lg text-gray-700">Lodi Road</h3>
+                    <div class="flex justify-between items-end mt-4">
+                        <div>
+                            <span class="text-xs text-gray-500">AQI</span>
+                            <div class="text-4xl font-bold text-yellow-600">180</div>
+                        </div>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded">MODERATE</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Sensitive groups wear masks.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow border-t-4 border-red-600">
+                    <h3 class="font-bold text-lg text-gray-700">Jahangirpuri</h3>
+                    <div class="flex justify-between items-end mt-4">
+                        <div>
+                            <span class="text-xs text-gray-500">AQI</span>
+                            <div class="text-4xl font-bold text-red-600">450</div>
+                        </div>
+                        <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">SEVERE</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Stay indoors.</p>
+                </div>
+            </div>
+
+            <!-- Health Impact Scale -->
+            <div class="bg-white p-6 rounded-xl shadow mt-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Understanding AQI & Health Impact</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 bg-green-500 text-white text-center text-xs font-bold py-1 rounded">0-50 (Good)</div>
+                        <p class="text-sm text-gray-600">Minimal impact.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 bg-yellow-500 text-white text-center text-xs font-bold py-1 rounded">51-100 (Sat)</div>
+                        <p class="text-sm text-gray-600">Minor breathing discomfort to sensitive people.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 bg-orange-500 text-white text-center text-xs font-bold py-1 rounded">101-200 (Mod)</div>
+                        <p class="text-sm text-gray-600">Breathing discomfort to people with lungs, asthma and heart diseases.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 bg-red-600 text-white text-center text-xs font-bold py-1 rounded">301-400 (Poor)</div>
+                        <p class="text-sm text-gray-600">Prolonged exposure causes respiratory illness.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 bg-red-900 text-white text-center text-xs font-bold py-1 rounded">401-500 (Severe)</div>
+                        <p class="text-sm text-gray-600">Affects healthy people and seriously impacts those with existing diseases.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. REPORT POLLUTION -->
+        <section id="report" class="hidden-section fade-in">
+            <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-red-600 p-4 text-white">
+                    <h2 class="text-xl font-bold"><i class="fa-solid fa-camera-retro mr-2"></i> Report Pollution Incident</h2>
+                    <p class="text-red-100 text-sm">Your identity will remain anonymous if requested.</p>
+                </div>
+                <form onsubmit="handleFormSubmit(event, 'Report Submitted. Thank you for being a responsible citizen!')" class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700">Full Name</label>
+                            <input type="text" class="w-full mt-1 border-gray-300 border rounded-md p-2 focus:ring-red-500 focus:border-red-500 outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700">Phone Number</label>
+                            <input type="tel" class="w-full mt-1 border-gray-300 border rounded-md p-2 focus:ring-red-500 focus:border-red-500 outline-none" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700">Pollution Type</label>
+                        <select class="w-full mt-1 border-gray-300 border rounded-md p-2 focus:ring-red-500 focus:border-red-500 outline-none">
+                            <option>Garbage Burning</option>
+                            <option>Construction Dust</option>
+                            <option>Industrial Smoke</option>
+                            <option>Vehicular Emission</option>
+                            <option>Road Dust</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700">Location / Landmark</label>
+                        <textarea rows="3" class="w-full mt-1 border-gray-300 border rounded-md p-2 focus:ring-red-500 focus:border-red-500 outline-none" required></textarea>
+                        <div class="mt-2 flex items-center text-blue-600 cursor-pointer text-sm">
+                            <i class="fa-solid fa-location-crosshairs mr-1"></i> Use my current location
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700">Evidence (Image/Video)</label>
+                        <input type="file" class="w-full mt-1 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                    </div>
+
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-md transition shadow-md">
+                        Submit Report
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 5. HEALTH ADVISORY -->
+        <section id="advisory" class="hidden-section fade-in space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Health Advisory & Guidelines</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- For Children -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-md shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fa-solid fa-child-reaching text-2xl text-blue-600"></i>
+                        <h3 class="text-lg font-bold text-blue-800">For Children</h3>
+                    </div>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2 text-sm">
+                        <li>Avoid outdoor play during early morning and late evening.</li>
+                        <li>Wear N95 masks while traveling to school.</li>
+                        <li>Increase intake of jaggery and water to flush toxins.</li>
+                    </ul>
+                </div>
+
+                <!-- For Elderly -->
+                <div class="bg-orange-50 border-l-4 border-orange-500 p-6 rounded-md shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <i class="fa-solid fa-person-cane text-2xl text-orange-600"></i>
+                        <h3 class="text-lg font-bold text-orange-800">For Elderly</h3>
+                    </div>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2 text-sm">
+                        <li>Stay indoors as much as possible.</li>
+                        <li>Keep emergency medicines (inhalers) handy.</li>
+                        <li>Use air purifiers indoors if AQI is above 300.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Dos and Don'ts -->
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <div class="p-6 bg-green-50">
+                        <h3 class="text-green-800 font-bold mb-4 text-lg border-b border-green-200 pb-2">DO's</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-check text-green-600 mr-2"></i> Use public transport or carpool.</li>
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-check text-green-600 mr-2"></i> Sprinkle water near your home to settle dust.</li>
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-check text-green-600 mr-2"></i> Plant air-purifying plants like Snake Plant.</li>
+                        </ul>
+                    </div>
+                    <div class="p-6 bg-red-50">
+                        <h3 class="text-red-800 font-bold mb-4 text-lg border-b border-red-200 pb-2">DON'Ts</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-xmark text-red-600 mr-2 w-4"></i> Burn garbage, leaves or plastic.</li>
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-xmark text-red-600 mr-2 w-4"></i> Use diesel generators.</li>
+                            <li class="flex items-center text-gray-700"><i class="fa-solid fa-xmark text-red-600 mr-2 w-4"></i> Idle your vehicle engine at red lights.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. SOLUTIONS -->
+        <section id="solutions" class="hidden-section fade-in space-y-6">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">Long Term Solutions</h2>
+                <p class="text-gray-600">Sustainable steps we are taking for a better tomorrow.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow hover:shadow-lg transition text-center">
+                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center text-green-600 text-2xl mb-4">
+                        <i class="fa-solid fa-bus"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 mb-2">Public Transport</h3>
+                    <p class="text-sm text-gray-600">Expansion of Delhi Metro and introduction of 500+ Electric Buses to reduce road congestion.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow hover:shadow-lg transition text-center">
+                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center text-green-600 text-2xl mb-4">
+                        <i class="fa-solid fa-charging-station"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 mb-2">Electric Vehicles</h3>
+                    <p class="text-sm text-gray-600">Subsidies on EV purchase and setting up charging stations every 3km.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow hover:shadow-lg transition text-center">
+                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center text-green-600 text-2xl mb-4">
+                        <i class="fa-solid fa-wind"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 mb-2">Smog Towers</h3>
+                    <p class="text-sm text-gray-600">Installation of large-scale air purifiers at pollution hotspots.</p>
+                </div>
+            </div>
+            
+            <div class="bg-green-700 text-white p-8 rounded-xl shadow-lg mt-8 flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold">Become a Green Warrior</h3>
+                    <p class="text-green-100">Sign up for our weekly newsletter to get tips on how to save the environment.</p>
+                </div>
+                <div class="flex w-full md:w-auto">
+                    <input type="email" placeholder="Enter your email" class="px-4 py-2 rounded-l-md text-gray-800 outline-none w-full md:w-64">
+                    <button class="bg-yellow-500 text-yellow-900 font-bold px-4 py-2 rounded-r-md hover:bg-yellow-400">Join</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. CONTACT -->
+        <section id="contact" class="hidden-section fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Info -->
+                <div class="bg-white p-8 rounded-xl shadow h-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Contact Us</h2>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-green-100 p-3 rounded-full text-green-700"><i class="fa-solid fa-building-columns"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Delhi Pollution Control Committee</h4>
+                                <p class="text-gray-600 text-sm">4th & 5th Floor, ISBT Building,<br>Kashmere Gate, Delhi - 110006</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="bg-green-100 p-3 rounded-full text-green-700"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Helpline</h4>
+                                <p class="text-gray-600 text-sm">011-23869378 (General)<br>1800-11-0000 (Pollution Reporting)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="bg-green-100 p-3 rounded-full text-green-700"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Email</h4>
+                                <p class="text-gray-600 text-sm">msdpcc@nic.in<br>info@greendelhi.gov.in</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback Form -->
+                <div class="bg-white p-8 rounded-xl shadow">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Send Feedback</h3>
+                    <form onsubmit="handleFormSubmit(event, 'Feedback Sent Successfully!')" class="space-y-4">
+                        <input type="text" placeholder="Your Name" required class="w-full border-gray-300 border rounded-md p-3 focus:outline-none focus:border-green-500">
+                        <input type="email" placeholder="Your Email" required class="w-full border-gray-300 border rounded-md p-3 focus:outline-none focus:border-green-500">
+                        <textarea rows="4" placeholder="Your Message or Suggestion" required class="w-full border-gray-300 border rounded-md p-3 focus:outline-none focus:border-green-500"></textarea>
+                        <button type="submit" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-md transition">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-gray-800 text-white mt-12 py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-green-400">Green Delhi Tracker</h4>
+                    <p class="text-gray-400 text-sm">An initiative to make Delhi breathable, clean, and green. Together we can fight pollution.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-green-400">Important Links</h4>
+                    <ul class="text-gray-400 text-sm space-y-2">
+                        <li><a href="#" class="hover:text-white">Sameer App (CPCB)</a></li>
+                        <li><a href="#" class="hover:text-white">System of Air Quality (SAFAR)</a></li>
+                        <li><a href="#" class="hover:text-white">Delhi Govt Official Site</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-green-400">Emergency</h4>
+                    <p class="text-gray-400 text-sm">Fire: 101 <br> Ambulance: 102 <br> Disaster Mgmt: 1077</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-xs text-gray-500">
+                &copy; 2025 Green Delhi Tracker. All Rights Reserved. Government of NCT of Delhi.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL FOR NOTIFICATIONS ================= -->
+    <div id="notification-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full mx-4 text-center transform transition-all scale-100">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-check text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Success!</h3>
+            <p id="modal-message" class="text-gray-600 mb-6">Action completed successfully.</p>
+            <button onclick="closeModal()" class="w-full bg-green-600 text-white font-bold py-2 rounded hover:bg-green-700 transition">Okay</button>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // State Management for Single Page Application
+        function showPage(pageId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('main > section');
+            sections.forEach(section => {
+                section.classList.add('hidden-section');
+            });
+
+            // Remove active class from all nav links (Desktop)
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(pageId).classList.remove('hidden-section');
+
+            // Add active class to corresponding nav buttons (Desktop)
+            // Note: This matches buttons by onclick attribute value roughly, simplified for demo
+            const buttons = document.getElementsByTagName('button');
+            for (let btn of buttons) {
+                if (btn.getAttribute('onclick') === `showPage('${pageId}')` && btn.classList.contains('nav-link')) {
+                    btn.classList.add('active');
+                }
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Modal Logic
+        function handleFormSubmit(event, message) {
+            event.preventDefault(); // Stop actual submission
+            const modal = document.getElementById('notification-modal');
+            const msgEl = document.getElementById('modal-message');
+            msgEl.textContent = message;
+            modal.classList.remove('hidden');
+            
+            // Reset form
+            event.target.reset();
+        }
+
+        function closeModal() {
+            document.getElementById('notification-modal').classList.add('hidden');
+        }
+
+        // Initialize and Mock Data
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set Home as default active
+            showPage('home');
+
+            // Counter Animation Logic for Trees
+            const treeCounter = document.getElementById('counter-trees');
+            let count = 124000;
+            const target = 124592;
+            const updateCounter = () => {
+                const increment = Math.ceil((target - count) / 100);
+                if (count < target) {
+                    count += increment;
+                    treeCounter.innerText = count.toLocaleString('en-IN');
+                    setTimeout(updateCounter, 20);
+                } else {
+                    treeCounter.innerText = target.toLocaleString('en-IN');
+                }
+            };
+            updateCounter();
+        });
+    </script>
+</body>
+</html>
